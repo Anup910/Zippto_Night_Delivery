@@ -1,0 +1,24 @@
+question,answer,query
+1,[{'delivered_orders': 316981}],SELECT COUNT(*) AS delivered_orders FROM clean
+2,"[{'city': 'Bengaluru', 'net_gmv': 32123771.74}, {'city': 'Mumbai', 'net_gmv': 29164027.49}, {'city': 'Gurugram', 'net_gmv': 17017372.66}, {'city': 'Hyderabad', 'net_gmv': 16815852.52}]","SELECT city, ROUND(SUM(gmv - refund_amt),2) AS net_gmv FROM clean WHERE since_launch GROUP BY city ORDER BY net_gmv DESC"
+3,[{'night_share_pct': 16.89}],"SELECT ROUND(100.0*COUNT(*) FILTER (WHERE period='night')/COUNT(*),2) AS night_share_pct FROM clean WHERE since_launch"
+4,"[{'period': 'day', 'aov': 575.3}, {'period': 'night', 'aov': 475.08}]","SELECT period, ROUND(AVG(gmv),2) AS aov FROM clean WHERE since_launch GROUP BY period"
+5,"[{'period': 'day', 'on_time_pct': 66.58}, {'period': 'night', 'on_time_pct': 80.31}]","SELECT period, ROUND(100*AVG((delivered_minutes <= promised_minutes)::INT),2) AS on_time_pct FROM clean WHERE since_launch GROUP BY period"
+6,"[{'period': 'day', 'cm_per_order': 97.17}, {'period': 'night', 'cm_per_order': -21.52}]","SELECT period, ROUND((SUM(net_rev - rider - pack)
+        - CASE WHEN period='night' THEN (SELECT SUM(cost) FROM (SELECT s.city, COUNT(*) * 56 * MAX(k.night_store_cost_per_store_per_night_inr) AS cost
+  FROM stores s CROSS JOIN cost_sheet k WHERE lower(CAST(s.night_enabled AS VARCHAR))='true' GROUP BY s.city)) ELSE 0 END)/COUNT(*),2) AS cm_per_order
+        FROM econ WHERE since_launch GROUP BY period"
+7,"[{'city': 'Hyderabad', 'night_cm_per_order': -52.14}, {'city': 'Gurugram', 'night_cm_per_order': -50.65}, {'city': 'Mumbai', 'night_cm_per_order': -9.41}, {'city': 'Bengaluru', 'night_cm_per_order': -1.77}]","SELECT e.city, ROUND((SUM(e.net_rev - e.rider - e.pack) - MAX(s.cost))/COUNT(*),2) AS night_cm_per_order
+        FROM econ e JOIN (SELECT s.city, COUNT(*) * 56 * MAX(k.night_store_cost_per_store_per_night_inr) AS cost
+  FROM stores s CROSS JOIN cost_sheet k WHERE lower(CAST(s.night_enabled AS VARCHAR))='true' GROUP BY s.city) s ON e.city = s.city WHERE e.since_launch AND e.period='night'
+        GROUP BY e.city ORDER BY night_cm_per_order"
+8,[{'night_repeat_pct': 85.72}],"SELECT ROUND(100.0*COUNT(*) FILTER (WHERE n>=2)/COUNT(*),2) AS night_repeat_pct FROM
+        (SELECT customer_id, COUNT(*) n FROM clean WHERE since_launch AND period='night' GROUP BY 1)"
+9,"[{'period': 'day', 'refund_rate_pct': 1.81}, {'period': 'night', 'refund_rate_pct': 2.719}]","SELECT period, ROUND(100*SUM(refund_amt)/SUM(gmv),3) AS refund_rate_pct FROM clean WHERE since_launch GROUP BY period"
+10,[{'duplicates_removed': 3702}],SELECT (SELECT COUNT(*) FROM orders_std) - (SELECT COUNT(*) FROM dedup) AS duplicates_removed
+11,[{'utc_rows': 102224}],SELECT COUNT(*) AS utc_rows FROM orders WHERE created_at LIKE '%Z'
+12,"[{'experiment_group': 'free_delivery', 'users': 21098, 'night_orders': 15754.0, 'per_user': 0.74670584889563, 'lift_pct': 14.85}, {'experiment_group': 'control', 'users': 20902, 'night_orders': 13589.0, 'per_user': 0.6501291742416994, 'lift_pct': 0.0}]","WITH u AS (SELECT a.customer_id, a.experiment_group, COUNT(c.order_id) AS n
+          FROM experiment_assignment a LEFT JOIN clean c
+          ON c.customer_id=a.customer_id AND c.since_launch AND c.period='night' GROUP BY 1,2),
+        g AS (SELECT experiment_group, COUNT(*) users, SUM(n) night_orders, AVG(n) per_user FROM u GROUP BY 1)
+        SELECT *, ROUND(100*(per_user/(SELECT per_user FROM g WHERE experiment_group='control')-1),2) AS lift_pct FROM g"
