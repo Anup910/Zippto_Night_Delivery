@@ -1,19 +1,19 @@
 # Zippto Night Owl: should midnight to 4 AM delivery stay?
 
-- **Live dashboard:** (https://zippto-night-delivery-910.streamlit.app/)
+- **Live dashboard:** https://zippto-night-delivery-910.streamlit.app/
 - **Code:** the notebook (`.ipynb`) and `app.py` in this repo
 - **12 answers with queries:** [answer_table.csv](answer_table.csv)
 
 ## 1. CFO memo
 
-**Decision: stop free night delivery now. Keep nights in Bengaluru and Mumbai at a ₹25 fee, and pause them in Gurugram and Hyderabad. Review after 8 weeks.**
+**Decision: stop free night delivery now. Keep nights in Bengaluru at a ₹25 fee, run Mumbai as an 8-week trial at the same fee, and pause nights in Gurugram and Hyderabad.**
 
 As run, nights lost about ₹6.32 lakh between 28 September and 22 November 2026.
 
 **Evidence**
-1. **Store cost sinks nights.** Margin per order is −₹21.52 at night and +₹97.17 by day. A night order earns ₹48.71 before the ₹2,300 store-night cost. Only 1 of 16 night stores covered it. Gurugram and Hyderabad caused 84% of the loss.
+1. **Store cost sinks nights.** Margin per order is −₹21.52 at night and +₹97.17 by day. A night order earns ₹48.71 before the ₹2,300 store-night cost. Night rider cost is also higher (₹58 against about ₹35). Only 1 of 16 night stores covered its cost. Gurugram and Hyderabad caused 84% of the loss.
 2. **Free delivery does not pay.** It raised night orders per user by 14.85% but cut margin per user by ₹7.47. The weekly lift fell from 37% to zero.
-3. **Night orders appear to be extra demand.** Night users' day orders held flat (3.45 to 3.44), but did not rise. They chose to order at night, so this is not proof.
+3. **Night orders appear to be extra demand.** Against similar customers, night users' day orders did not change (−0.03 per user over 8 weeks, 95% CI −0.09 to +0.02). They chose to order at night, so this is not proof.
 
 | Option (8 weeks, night only) | Result | After refunds |
 |---|---|---|
@@ -22,7 +22,9 @@ As run, nights lost about ₹6.32 lakh between 28 September and 22 November 2026
 | Bengaluru + Mumbai, half free | −₹1.02 lakh | −₹1.58 lakh |
 | **Bengaluru + Mumbai, everyone pays ₹25** | **+₹0.64 lakh** | **+₹0.11 lakh** |
 
-Fee options are estimates: all users in each city are assumed to order and earn like its control group.
+Fee options are estimates: all users in each city are assumed to order and earn like its control group. Within the recommended option, Bengaluru is about +₹0.73 lakh and Mumbai about −₹0.09 lakh before refunds (95% sampling ranges +₹0.38 to +₹1.07 lakh and −₹0.41 to +₹0.23 lakh).
+
+**Mumbai trial target:** continue only if its night stores cover ₹2,300 per store per night.
 
 **Risks:** the recommended option is only about breakeven. Savings need night store costs to be truly avoidable. Pausing two cities may affect loyalty, which this data cannot measure. There are only 8 weeks of night data.
 
@@ -41,6 +43,10 @@ Fee options are estimates: all users in each city are assumed to order and earn 
 
 **Checks passed:** every refund links to a delivered order; no night orders before launch; no night orders at non-night stores; 56 nights since launch.
 
+**Further checks, all with 0 rows affected:** discount below 0 or above GMV; GMV of 0 or less; unknown customer, store or rider; rider city differing from order city; order before signup date; same customer, time and GMV under a different `order_id`.
+
+**Promo codes:** `NIGHT15` appears only on night orders since launch (2,480 control, 2,837 free delivery; about 12.7% of GMV in both). `SAVE15` appears only on day orders (about 11.4% of GMV). Both are balanced across experiment groups.
+
 ## 3. Unit economics
 
 `Net revenue = 22% × (GMV − discount) + delivery fee`
@@ -51,7 +57,20 @@ Night store cost is ₹2,300 × 16 stores × 56 nights = ₹20,60,800, or ₹70.
 
 Illustration (not a real order): a ₹500 night order with no discount and a ₹25 fee gives ₹135 net revenue, ₹70 after rider (₹58) and packaging, and −₹0.23 after store cost.
 
-**Margin per order before store cost (₹), since launch**
+**Margin build-up per order (₹), since launch**
+
+| City, period | Orders | GMV | Discount | Goods margin (22%) | Fee | Net revenue | Rider | Packaging | Store | Contribution |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Bengaluru day | 48,679 | 574.42 | 11.70 | 123.80 | 15.00 | 138.80 | 34.81 | 7.00 | 0.00 | 96.98 |
+| Bengaluru night | 10,070 | 477.32 | 10.74 | 102.65 | 11.75 | 114.39 | 58.00 | 7.00 | 51.16 | −1.77 |
+| Mumbai day | 44,353 | 575.08 | 11.62 | 123.96 | 15.00 | 138.96 | 34.82 | 7.00 | 0.00 | 97.14 |
+| Mumbai night | 8,973 | 472.94 | 10.77 | 101.68 | 11.33 | 113.01 | 58.00 | 7.00 | 57.42 | −9.41 |
+| Gurugram day | 25,770 | 577.50 | 11.88 | 124.44 | 15.00 | 139.44 | 34.81 | 7.00 | 0.00 | 97.63 |
+| Gurugram night | 5,239 | 471.39 | 10.92 | 101.30 | 11.38 | 112.68 | 58.00 | 7.00 | 98.34 | −50.65 |
+| Hyderabad day | 25,581 | 575.15 | 11.80 | 123.94 | 15.00 | 138.94 | 34.80 | 7.00 | 0.00 | 97.14 |
+| Hyderabad night | 5,061 | 478.21 | 11.08 | 102.77 | 11.89 | 114.65 | 58.00 | 7.00 | 101.80 | −52.14 |
+
+**Margin per order by hour band, before store cost (₹)**
 
 | City | Night 00-04 | 04-12 | 12-17 | 17-24 |
 |---|---|---|---|---|
@@ -107,23 +126,48 @@ The lift was 36.6% in week 1, 27.2% in week 2, about 10-14% in weeks 3-6, 7.5% i
 
 **Could the result be wrong?** Both groups share riders and stores, so one may affect the other. Eight weeks may not show long-term behaviour. Several metrics were tested, so the margin result (p = 0.02) is weaker evidence than the night-order lift.
 
-## 6. Bonus: do night users order more during the day?
+## 6. Bonus analyses
 
-| Day orders per user | 8 weeks before | 8 weeks after | Change |
+### 6.1 Do night users order more during the day?
+
+No clear change. 99.9% of night users were matched with other customers in the same city who had the same number of day orders before launch.
+
+- Extra day orders per night user over 8 weeks: **−0.034** (95% CI −0.089 to +0.022).
+- Weekly gap between the groups: +0.007 before launch, +0.0002 after.
+
+![Day orders by week](habit.png)
+
+Customers chose to order at night, so matching makes the comparison fairer but does not prove cause.
+
+### 6.2 Four-week night demand forecast (23 November to 20 December 2026)
+
+Two simple methods were tested on the last 14 days. "Same as last week" (error 7.6%, WAPE) was practically tied with a recent level adjusted by weekday (7.7%). The first was used.
+
+| City | Forecast orders, 4 weeks | Per store per night | Needed to break even, as run |
 |---|---|---|---|
-| Night users (8,968) | 3.454 | 3.439 | −0.015 |
-| Others (33,032) | 3.399 | 3.437 | +0.038 |
+| Bengaluru | 4,892 | 43.7 | 47.2 |
+| Mumbai | 4,444 | 39.7 | 47.2 |
+| Gurugram | 2,476 | 22.1 | 47.2 |
+| Hyderabad | 2,340 | 20.9 | 47.2 |
 
-No. Night users chose themselves, so this comparison does not prove cause.
+![Night order forecast](forecast.png)
+
+No city covers its store cost as run. At a ₹25 fee for everyone, break-even is about 37 orders; with about 7% fewer orders, Bengaluru would be near 41 and Mumbai near 37. The forecast repeats one week, so it cannot predict growth or holidays.
+
+### 6.3 Ask the data
+
+The dashboard has a question box for orders, GMV, net GMV, AOV, margin, on-time %, repeat rate, refund rate and night share. It matches keywords and is **not** an AI model. It shows how it read each question.
 
 ## 7. Dashboard
 
-Orders, GMV, AOV, margin per order, repeat rate and on-time %, filtered by city, hour band, week and experiment group, with drill-down from city to store to hour.
+Orders, GMV, AOV, margin per order, repeat rate and on-time %, filtered by city, hour band, week and experiment group, with drill-down from city to store to hour. It also has Experiment, Forecast and Ask the data tabs.
 
 ## 8. AI judgment
 
-**Where AI helped:** Claude (an AI assistant) wrote the cleaning, SQL, experiment and dashboard code, and drafted this report. I ran the code in Colab.
+**Where AI helped:** Claude (an AI assistant) wrote the cleaning, SQL, experiment, forecast and dashboard code, and drafted this report. I ran the code in Colab.
 
 **How outputs were checked:** record-count checks at each cleaning step, the four data checks in section 2, and the sample ratio and balance tests.
 
 **Where AI was wrong:** its first refund check assumed refunds used the same `order_id` as the original order. The result was 0 matches out of 10,128. The output showed an `-R` suffix, and the linking was fixed.
+
+**Two more corrections:** the first recommendation combined Bengaluru and Mumbai, which hid that Mumbai alone was slightly negative; checking each city changed the decision. In testing, the question box also read "On-time % by city at night" as a night-share question, and the keyword rules were fixed.
